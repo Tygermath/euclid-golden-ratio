@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>面積相等的 P 點</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500&family=STIX+Two+Text:ital,wght@0,400;0,600;1,600&display=swap">
+<style>
+html{box-sizing:border-box}
+body{margin:0;padding:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Layout: one compass-and-straightedge figure on graph paper, controls and the question beneath it. */
+:root {
+  color-scheme: light;
+  --paper: #f6f9f8;
+  --grid: #dfe7e6;
+  --ink: #1c2730;
+  --muted: #5c6b72;
+  --square: #efc6f5;
+  --square-edge: #a3168f;
+  --square-text: #651159;
+  --rect: #cfeca2;
+  --rect-edge: #5c8f2c;
+  --rect-text: #2b5410;
+  --control: #ffffff;
+  --serif: "STIX Two Text", "Times New Roman", serif;
+  --zh: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14191c; --grid: #252d31; --ink: #e8eef0; --muted: #9caab0;
+    --square: #5b2f64; --square-edge: #f08be2; --square-text: #fbdcfd;
+    --rect: #3c5628; --rect-edge: #a6d36c; --rect-text: #e0f5bf;
+    --control: #1e2529; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #14191c; --grid: #252d31; --ink: #e8eef0; --muted: #9caab0;
+  --square: #5b2f64; --square-edge: #f08be2; --square-text: #fbdcfd;
+  --rect: #3c5628; --rect-edge: #a6d36c; --rect-text: #e0f5bf;
+  --control: #1e2529; color-scheme: dark;
+}
+body { background: var(--paper); color: var(--ink); font-family: var(--zh); }
+main {
+  display: grid; justify-items: center; gap: 14px;
+  max-width: 760px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px 28px;
+}
+#figure {
+  display: block; width: 100%; height: auto; aspect-ratio: 1340 / 2130;
+  max-height: calc(100dvh - 215px); min-height: 400px;
+  user-select: none; -webkit-user-select: none;
+}
+#figure text { font-family: var(--serif); font-variant-numeric: tabular-nums; }
+.grid { stroke: var(--grid); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
+.ghost { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; fill: none; opacity: .75; }
+#square { fill: var(--square); fill-opacity: .9; stroke: var(--square-edge); stroke-width: 1; vector-effect: non-scaling-stroke; }
+#rect { fill: var(--rect); fill-opacity: .9; stroke: var(--rect-edge); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.arc { fill: none; stroke-width: 5; stroke-dasharray: 2 15; stroke-linecap: round; }
+.pink-line { stroke: var(--square-edge); }
+.ink-line { stroke: var(--ink); }
+.rod { stroke-width: 9; }
+.tip-pink { fill: var(--square-edge); }
+.tip-ink { fill: var(--ink); }
+.pivot { fill: var(--ink); }
+.name { font-size: 70px; font-style: italic; font-weight: 600; fill: var(--ink); }
+.coord { font-size: 54px; fill: var(--muted); }
+.p-value { font-size: 58px; font-weight: 600; fill: var(--square-edge); }
+.p-name { font-style: italic; }
+.area { font-size: 62px; font-weight: 600; }
+#areaSquare { fill: var(--square-text); }
+#areaRect { fill: var(--rect-text); }
+#band { fill: transparent; cursor: ew-resize; touch-action: none; }
+#handle { cursor: ew-resize; touch-action: none; outline: none; }
+#handle .knob { fill: var(--control); stroke: var(--square-edge); stroke-width: 8; }
+#handle .chev { fill: none; stroke: var(--square-edge); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+#handle .ring { fill: none; stroke: var(--square-edge); stroke-width: 5; opacity: 0; }
+#handle:focus-visible .ring { opacity: .6; }
+
+.controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.controls .gap { width: 14px; }
+.controls button {
+  width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  background: var(--control); color: var(--ink);
+  border: 1px solid var(--muted); border-radius: 50%;
+  cursor: pointer; touch-action: manipulation;
+}
+.controls button:hover { border-color: var(--square-edge); color: var(--square-edge); }
+.controls button:focus-visible { outline: 2px solid var(--square-edge); outline-offset: 2px; }
+.controls svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#question {
+  margin: 4px 0 0; max-width: 26em; text-align: center; text-wrap: balance;
+  font-size: clamp(1.15rem, 3.6vw, 1.45rem); font-weight: 500; line-height: 1.6;
+}
+</style>
+</head>
+<body>
+<main>
+  <svg id="figure" viewBox="-170 -1070 1340 2130" aria-label="線段 AB 上的 P 點決定上方的正方形與下方的矩形">
+    <defs>
+      <marker id="tipPink" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="36" markerHeight="36" orient="auto"><path class="tip-pink" d="M0 1 L9 5 L0 9 z"/></marker>
+      <marker id="tipInk" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="36" markerHeight="36" orient="auto"><path class="tip-ink" d="M0 1 L9 5 L0 9 z"/></marker>
+    </defs>
+
+    <path id="grid" class="grid"/>
+    <path class="ghost" d="M0 0 V1000 H1000"/>
+    <rect id="square"/>
+    <rect id="rect"/>
+
+    <path id="arcAB" class="arc ink-line"/>
+    <path id="arcAP" class="arc pink-line"/>
+
+    <line class="rod ink-line" x1="0" y1="0" x2="1000" y2="0"/>
+    <line id="stripAP" class="rod pink-line" x1="0" y1="-9" y2="-9"/>
+    <line id="rodAB" class="rod ink-line"/>
+    <line id="rodAP" class="rod pink-line"/>
+
+    <circle class="pivot" cx="0" cy="0" r="14"/>
+    <circle class="pivot" cx="1000" cy="0" r="14"/>
+
+    <text class="name" x="-38" y="22" text-anchor="end">A</text>
+    <text class="coord" x="-38" y="84" text-anchor="end">0</text>
+    <text class="name" x="1038" y="22">B</text>
+    <text class="coord" x="1038" y="84">1000</text>
+
+    <text id="areaSquare" class="area"></text>
+    <text id="areaRect" class="area"></text>
+    <text id="pLabel" class="p-value"><tspan class="p-name">P</tspan><tspan id="pValue" dx="16"></tspan></text>
+
+    <rect id="band" x="-60" y="-80" width="1120" height="160"/>
+    <g id="handle" role="slider" tabindex="0" aria-label="P 點的位置" aria-valuemin="0" aria-valuemax="1000">
+      <circle class="ring" r="58"/>
+      <circle class="knob" r="42"/>
+      <path class="chev" d="M-8 -15 L-22 0 L-8 15 M8 -15 L22 0 L8 15"/>
+    </g>
+  </svg>
+
+  <div class="controls">
+    <button id="replay" type="button" aria-label="重播旋轉動畫" title="重播"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg></button>
+    <span class="gap"></span>
+    <button type="button" data-step="-1" aria-label="P 減 1" title="−1"><svg viewBox="0 0 24 24"><path d="M12 6l-6 6 6 6M19 6l-6 6 6 6"/></svg></button>
+    <button type="button" data-step="-0.01" aria-label="P 減 0.01" title="−0.01"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button type="button" data-step="0.01" aria-label="P 加 0.01" title="+0.01"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" data-step="1" aria-label="P 加 1" title="+1"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M11 6l6 6-6 6"/></svg></button>
+  </div>
+
+  <p id="question">滑桿 P 點移到什麼位置時，上方的正方形與下方的矩形面積相等？</p>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var figure = $('figure'), handle = $('handle');
+  var L = 1000, STRIP = 9;
+  var p = 500;
+  var angleAP = -90, angleAB = 90; // resting angles: AP swung up onto AF, AB swung down onto BD
+  var anim = null;
+
+  var gridPath = '';
+  for (var i = 0; i <= 10; i++) gridPath += 'M' + i * 100 + ' -1000V1000';
+  for (var j = -10; j <= 10; j++) gridPath += 'M0 ' + j * 100 + 'H1000';
+  $('grid').setAttribute('d', gridPath);
+
+  function fmt(n) { return n.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function rad(d) { return d * Math.PI / 180; }
+
+  function arc(cx, cy, r, from, to) {
+    if (r <= 0 || from === to) return '';
+    return 'M' + (cx + r * Math.cos(rad(from))) + ' ' + (cy + r * Math.sin(rad(from))) +
+      'A' + r + ' ' + r + ' 0 0 0 ' + (cx + r * Math.cos(rad(to))) + ' ' + (cy + r * Math.sin(rad(to)));
+  }
+
+  function setLine(el, x1, y1, x2, y2) {
+    el.setAttribute('x1', x1); el.setAttribute('y1', y1);
+    el.setAttribute('x2', x2); el.setAttribute('y2', y2);
+  }
+
+  function drawSwing() {
+    var a = rad(angleAP), c = Math.cos(a), s = Math.sin(a);
+    setLine($('rodAP'), STRIP * s, -STRIP * c, p * c + STRIP * s, p * s - STRIP * c);
+    $('arcAP').setAttribute('d', arc(0, 0, p, 0, angleAP));
+    if (p < 70) $('arcAP').removeAttribute('marker-end');
+    else $('arcAP').setAttribute('marker-end', 'url(#tipPink)');
+
+    var b = rad(angleAB);
+    setLine($('rodAB'), L, 0, L + L * Math.cos(b), L * Math.sin(b));
+    $('arcAB').setAttribute('d', arc(L, 0, L, 180, angleAB));
+    $('arcAB').setAttribute('marker-end', 'url(#tipInk)');
+  }
+
+  function placeAreas() {
+    var sq = $('areaSquare'), re = $('areaRect');
+    sq.textContent = fmt(Math.round(p * p * 100) / 100);
+    re.textContent = fmt(Math.round((L - p) * L * 100) / 100);
+
+    // A value stays inside its shape only while it clears the arc and the edges.
+    var w = sq.getComputedTextLength();
+    var cx = p * 0.42, cy = -p * 0.42;
+    var inside = Math.hypot(cx + w / 2, -cy + 30) < p - 24 && w + 40 < p;
+    sq.setAttribute('text-anchor', inside ? 'middle' : 'start');
+    sq.setAttribute('x', inside ? cx : 14);
+    sq.setAttribute('y', inside ? cy + 22 : Math.min(-p - 28, -150));
+
+    var wr = re.getComputedTextLength();
+    var fits = wr + 44 < L - p;
+    re.setAttribute('text-anchor', fits ? 'middle' : 'end');
+    re.setAttribute('x', fits ? (p + L) / 2 : p - 26);
+    re.setAttribute('y', 522);
+  }
+
+  function placePLabel() {
+    var label = $('pLabel');
+    var flip = p > 880;
+    label.setAttribute('text-anchor', flip ? 'end' : 'start');
+    label.setAttribute('x', flip ? p - 58 : p + 58);
+    label.setAttribute('y', -58);
+  }
+
+  function render() {
+    var sq = $('square'), re = $('rect');
+    sq.setAttribute('x', 0); sq.setAttribute('y', -p);
+    sq.setAttribute('width', p); sq.setAttribute('height', p);
+    re.setAttribute('x', p); re.setAttribute('y', 0);
+    re.setAttribute('width', L - p); re.setAttribute('height', L);
+    $('stripAP').setAttribute('x2', p);
+    handle.setAttribute('transform', 'translate(' + p + ' 0)');
+    $('pValue').textContent = String(p);
+    handle.setAttribute('aria-valuenow', p);
+    handle.setAttribute('aria-valuetext', 'P = ' + p);
+    placeAreas();
+    placePLabel();
+    drawSwing();
+  }
+
+  function stopAnim() {
+    if (anim) cancelAnimationFrame(anim);
+    anim = null;
+    angleAP = -90; angleAB = 90;
+  }
+
+  function setP(v) {
+    stopAnim();
+    p = Math.max(0, Math.min(L, Math.round(v * 100) / 100));
+    render();
+  }
+
+  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function clamp01(t) { return Math.max(0, Math.min(1, t)); }
+
+  function play() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (anim) cancelAnimationFrame(anim);
+    var start = null;
+    function frame(now) {
+      if (start === null) start = now;
+      var t = now - start;
+      angleAP = -90 * ease(clamp01(t / 1000));
+      angleAB = 180 - 90 * ease(clamp01((t - 1150) / 1200));
+      drawSwing();
+      if (t < 2350) anim = requestAnimationFrame(frame);
+      else stopAnim(), drawSwing();
+    }
+    anim = requestAnimationFrame(frame);
+  }
+
+  // Dragging: anywhere along the segment or on the handle.
+  function pointerToP(e) {
+    var pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(figure.getScreenCTM().inverse());
+    return Math.round(pt.x);
+  }
+  var dragging = false;
+  function grab(e) {
+    e.preventDefault();
+    dragging = true;
+    figure.setPointerCapture(e.pointerId);
+    handle.focus({ preventScroll: true });
+    setP(pointerToP(e));
+  }
+  $('band').addEventListener('pointerdown', grab);
+  handle.addEventListener('pointerdown', grab);
+  figure.addEventListener('pointermove', function (e) { if (dragging) setP(pointerToP(e)); });
+  ['pointerup', 'pointercancel'].forEach(function (type) {
+    figure.addEventListener(type, function () { dragging = false; });
+  });
+  [$('band'), handle].forEach(function (el) {
+    el.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+  });
+
+  handle.addEventListener('keydown', function (e) {
+    var big = e.shiftKey ? 10 : 1, next = null;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = p - big;
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = p + big;
+    else if (e.key === 'PageDown') next = p - 100;
+    else if (e.key === 'PageUp') next = p + 100;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = L;
+    if (next !== null) { e.preventDefault(); setP(next); }
+  });
+
+  // Steppers repeat while held, because one screen pixel spans several units.
+  document.querySelectorAll('[data-step]').forEach(function (btn) {
+    var step = parseFloat(btn.dataset.step), delay = null, repeat = null;
+    function stop() { clearTimeout(delay); clearInterval(repeat); }
+    btn.addEventListener('pointerdown', function () {
+      setP(p + step);
+      stop();
+      delay = setTimeout(function () { repeat = setInterval(function () { setP(p + step); }, 70); }, 350);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (type) { btn.addEventListener(type, stop); });
+    btn.addEventListener('click', function (e) { if (e.detail === 0) setP(p + step); });
+  });
+
+  $('replay').addEventListener('click', play);
+
+  render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!anim) render(); });
+  setTimeout(play, 500);
+})();
+</script>
+</body>
+</html>
